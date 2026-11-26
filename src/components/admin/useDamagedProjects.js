@@ -1,7 +1,7 @@
-// The admin page's "Damaged projects" section (3.7.0): microdraw's useDamagedProjects
-// (app/views/scripts/src/admin-damaged.js), with BrainBox's problems(p) and its error that
-// survives the reload (view/brainbox/src/pages/admin-page.js). The list is read on demand (the
-// server reads every version of every project); the fixes are the routes
+// The admin page's "Damaged projects" section (3.7.0): from microdraw's useDamagedProjects, with
+// BrainBox's problems(p) and its error that survives the reload. Both apps' copies were removed
+// when they moved to this one (microdraw f98cd83, BrainBox 9807cb2). The list is read on demand
+// (the server reads every version of every project); the fixes are the routes
 // /admin/json/projects/restore-files and /admin/json/projects/fix-current.
 import { ref } from 'vue';
 

@@ -1,7 +1,9 @@
-import { expect, fn } from '@storybook/test';
+import { expect, fn, waitFor } from '@storybook/test';
 
 import { defaultFetchLabelSets, fetchJSON, postJSON } from '@/helpers/json.js';
 import { formatDate, localDate, pad, shownName } from '@/helpers/pages.js';
+import ProjectService from '@/services/project';
+import useUserSearch from '@/store/userSearch';
 
 // The helpers of the apps' admin and user pages (3.5.0): no component, the play functions call
 // them. Their results are listed on the canvas.
@@ -121,4 +123,56 @@ DatesAndNames.play = async () => {
   await expect(shownName({ projectName: 'Atlas', project: 'atlas' }, brainbox)).toBe('Atlas');
   await expect(shownName({ projectName: '', project: 'atlas' }, brainbox)).toBe('atlas');
   await expect(shownName({ projectName: 12, project: 'atlas' }, brainbox)).toBe('atlas');
+};
+
+// D12 (3.7.2): defaultFetchLabelSets and ProjectService.fetch answer an error as fetchJSON does
+// (they read a 404's or a 500's body as data before)
+export const FetchErrors = show(['defaultFetchLabelSets() and ProjectService.fetch(id): throw on a 404, a 500 or a body that isn\'t JSON, as fetchJSON does']).bind({});
+// eslint-disable-next-line max-statements
+FetchErrors.play = async () => {
+  const service = new ProjectService('http://host');
+  const answers = [
+    [json({ error: 'not found' }, { status: 404, statusText: 'Not Found' }), 'not found'],
+    [json({}, { status: 404, statusText: 'Not Found' }), '404 Not Found'],
+    [json({ error: 'database down' }, { status: 500, statusText: 'Internal Server Error' }), 'database down'],
+    [() => new Response('<html>', { status: 500, statusText: 'Internal Server Error' }), '500 Internal Server Error'],
+    [() => new Response('<html>', { status: 200, statusText: 'OK' }), '200 OK']
+  ];
+  for (const [answer, message] of answers) {
+    // eslint-disable-next-line no-await-in-loop
+    await withFetch(answer, async () => {
+      await expect(await errorOf(defaultFetchLabelSets())).toBe(message);
+      await expect(await errorOf(service.fetch('demo'))).toBe(message);
+    });
+  }
+  // ok: the project, its files as {source, name}
+  let project;
+  const mock = await withFetch(json({ shortname: 'demo', files: { list: ['http://a/b.nii'] } }), async () => {
+    project = await service.fetch('demo');
+  });
+  await expect(mock.mock.calls[0][0]).toBe('http://host/project/json/demo');
+  await expect(project.files.list).toEqual([{ source: 'http://a/b.nii', name: 'b.nii' }]);
+};
+
+// D12 (3.7.2): the collaborators' user search sends `q` encoded
+let searchUsers;
+export const UserSearch = () => ({
+  setup: () => {
+    const { usersFound, fetchUsers } = useUserSearch();
+    searchUsers = fetchUsers;
+
+    return { usersFound };
+  },
+  template: '<ul class="helpers"><li v-for="u in usersFound" :key="u.nickname">{{ u.nickname }}</li></ul>'
+});
+UserSearch.play = async ({ canvasElement }) => {
+  const mock = await withFetch(json([{ nickname: 'ab', name: 'A B' }]), () => searchUsers('a&b c'));
+  // the preview's config: userSearchURL '/api/userNameQuery?q='
+  await expect(mock.mock.calls[0][0]).toBe('/api/userNameQuery?q=a%26b%20c');
+  await expect(new URL(mock.mock.calls[0][0], 'http://host').searchParams.get('q')).toBe('a&b c');
+  await waitFor(() => expect(canvasElement.querySelector('.helpers').textContent).toBe('ab'));
+  // an error answer: no user shown, the error thrown
+  await withFetch(json({ error: 'q must be a string' }, { status: 400, statusText: 'Bad Request' }), async () => {
+    await expect(await errorOf(searchUsers('x'))).toBe('q must be a string');
+  });
 };

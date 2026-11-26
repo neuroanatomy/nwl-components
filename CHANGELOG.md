@@ -14,6 +14,29 @@ Storybook only (stories aren't published to npm; no version bump).
   the search, the count, no match, the keyboard and the copy. The map is parsed once in
   `src/icons/map.js`, shared with `Icons/All`.
 
+## 3.7.2
+
+The fetch helpers answer an error the same way, and the user search encodes what is typed.
+
+- **`defaultFetchLabelSets`** and **`ProjectService.fetch`** (the `useProject` store's
+  `fetchProject`) use `fetchJSON`: a 404, a 500 or a body that isn't JSON now throws
+  `body.error`, `body.msg` or `"<status> <statusText>"`. Before, a JSON error body (e.g.
+  `{error: "not found"}`) was returned as if it were the label sets or the project, and a body
+  that isn't JSON threw a `SyntaxError`.
+- **`useUserSearch`** (the collaborators' user search) sends `q` with `encodeURIComponent`:
+  "a&b c" was sent as `?q=a&b c`, so the server searched for "a". An error answer throws as
+  `fetchJSON` (it threw "not iterable" before); the list is emptied either way.
+- `useBatchedFiles` is unchanged (it checks the status and retries).
+- Removed the unused devDependencies `@babel/core`, `babel-loader` and `vue-loader` (the build
+  and Storybook use Vite); `webpack` and 52 other packages leave the lockfile with them.
+- `useDamagedProjects.js`: its opening comment no longer cites the apps' removed files.
+- Story `Library/Helpers`: FetchErrors (404, 500, not JSON) and UserSearch ("a&b c").
+
+**What the apps must do:** `^3.7.2` and rebuild. What users see doesn't change on an error:
+the label-set menus stay empty (BrainBox, whose config has no `fetchLabelSets`) or show only the
+stored sets (microdraw, which catches the error), and the user search shows no names. Neither
+app calls `fetchProject`.
+
 ## 3.7.1
 
 Roboto 100 in Latin Extended, for project names such as "Łódź" (microdraw shows the project name

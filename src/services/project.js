@@ -1,3 +1,5 @@
+import { fetchJSON } from '@/helpers/json.js';
+
 export default class ProjectService {
 
   constructor (baseURL) {
@@ -33,10 +35,9 @@ export default class ProjectService {
     };
   }
 
+  // throws as fetchJSON when the answer isn't ok or isn't JSON (3.7.2)
   async fetch (id) {
-    return this.transformProjectFiles(
-      await (await fetch(`${this.baseURL}/project/json/${id}`)).json()
-    );
+    return this.transformProjectFiles(await fetchJSON(`${this.baseURL}/project/json/${id}`));
   }
 
   async save (data) {

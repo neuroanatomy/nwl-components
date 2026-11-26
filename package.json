@@ -1,6 +1,6 @@
 {
   "name": "nwl-components",
-  "version": "3.7.1",
+  "version": "3.7.2",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/neuroanatomy/nwl-components.git"
@@ -106,7 +106,6 @@
     "vue": "^3.5.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.17.4",
     "@faker-js/faker": "^6.0.0-alpha.6",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/roboto": "^5.2.6",
@@ -120,7 +119,6 @@
     "@storybook/vue3": "^7.6.19",
     "@storybook/vue3-vite": "^7.6.19",
     "@vitejs/plugin-vue": "^4.6.2",
-    "babel-loader": "^8.2.3",
     "eslint": "^8.57.0",
     "eslint-config-naat": "github:neuroanatomy/eslint-config-naat",
     "eslint-plugin-storybook": "^0.7.0",
@@ -129,7 +127,6 @@
     "react-dom": "^18.3.1",
     "storybook": "^7.6.19",
     "vite": "^4.5.3",
-    "vue": "^3.5.44",
-    "vue-loader": "^17.4.2"
+    "vue": "^3.5.44"
   }
 }

@@ -38,5 +38,6 @@ export const postJSON = (url, data) => fetchJSON(url, { method: 'POST', body: JS
  * The label sets of the server's /api/getLabelsets: what PureAnnotations uses when the
  * config has no `fetchLabelSets`
  * @returns {Promise<Array<{name: string, source: string}>>} The label sets
+ * @throws {Error} As fetchJSON, when the answer isn't ok or isn't JSON (3.7.2)
  */
-export const defaultFetchLabelSets = async () => (await fetch('/api/getLabelsets')).json();
+export const defaultFetchLabelSets = () => fetchJSON('/api/getLabelsets');
