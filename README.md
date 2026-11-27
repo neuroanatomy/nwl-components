@@ -22,7 +22,7 @@ Exports by group:
 | Settings page files loader | `useBatchedFiles` (3.5.0, see "Settings page files loader") |
 | Admin page | `DamagedProjects` and `useDamagedProjects` (the "Damaged projects" section: props `show-time`, `undo-url`; 3.7.0, see the CHANGELOG) |
 | Page helpers | `fetchJSON`, `postJSON`, `defaultFetchLabelSets` (the label sets of `/api/getLabelsets`, `PureAnnotations`' default), `formatDate`, `pad`, `localDate`, `shownName` (3.5.0, see "Settings page files loader") |
-| Building blocks | `Editor` (floating/dockable tool window with content and tools slots), `Row`, `Col`, `ButtonsGroup`, `RangeSlider`, `AdjustSettings`, `Chat`, `ScriptConsole`, `TextAnnotations`, `VolumeAnnotations`, `AnnotationCell`, `OntologySelector` (label-set selector) |
+| Building blocks | `Editor` (floating/dockable tool window with content and tools slots), `Row`, `Col`, `ButtonsGroup`, `RangeSlider`, `AdjustSettings`, `Chat` and `ScriptConsole` (replaced by `nwl-components/chat`), `TextAnnotations`, `VolumeAnnotations`, `AnnotationCell`, `OntologySelector` (label-set selector) |
 
 ### To clean up
 
@@ -33,10 +33,10 @@ App-specific content that should become neutral later (no component is deprecate
 - the story data `TextAnnotations.brainbox.fixtures.json` and
   `TextAnnotations.microdraw.fixtures.json`;
 - the BrainBox settings (site name, logo, URLs, label sets) in `.storybook/preview.js`;
-- `ScriptConsole`: it loads codeflask and consolita from fixed CDN URLs, and its CSS
-  targets the global id `#logScript`; both should become configurable;
-- `Chat` renders messages as raw HTML (`v-html`): they must be sanitised before an
-  app uses it.
+- `Chat` and `ScriptConsole` are replaced by `nwl-components/chat` (3.8.0, see "Chat and
+  script area"), which the viewers use: `Chat` renders messages as raw HTML (`v-html`), and
+  `ScriptConsole` loads codeflask and consolita from CDN URLs and targets the global id
+  `#logScript`. Whether they leave is decided for 4.0.0.
 
 ## Settings page files loader
 
@@ -248,6 +248,43 @@ columns.destroy(); // handles and wrapper removed, the table as it was
 
 Story: `Common/PlainResize` (the helper's unit tests, in a shadow root with only
 `resize/style.css`).
+
+## Chat and script area
+
+The viewers' chat and script area (BrainBox's MRI viewer, microdraw's histology viewer), without
+Vue (3.8.0): `import { chatLog, chatInput, textArea } from 'nwl-components/chat'` (webpack 4
+too), or, on a page with no bundle, `/lib/nwl-components/chat/nwl-components-chat.umd.js`, which
+gives `window.nwlComponentsChat`. Each helper takes elements, not selectors (microdraw's viewer
+is in a shadow root). The WebSocket code (sending, receiving, names) stays in each app.
+
+```js
+const log = chatLog(dom.querySelector('#logChat .text'));
+log.append({ name, text, own, href });
+chatInput(dom.querySelector('#msg'), (text) => { /* send it */ });
+const area = textArea({
+  block: dom.querySelector('#textInputBlock'),
+  chat: dom.querySelector('#logChat'),
+  script: dom.querySelector('#logScript'),
+  handle: dom.querySelector('#textInputResize') // minHeight: 100 by default
+});
+area.show('Chat'); // 'Script', or anything else to hide
+```
+
+- `chatLog(el).append({ name, text, own, href })`: a line `name: text`, the name in bold, inside
+  a link to `href` when given; an own line reads `name (me): text`, with `(me)` in italics.
+  Either part may be left out (a notice). Text only (`textContent`, `createElement`), never
+  HTML. The log scrolls to the bottom after each line.
+- `chatInput(input, onSend)`: Enter calls `onSend` with the trimmed text and clears the input;
+  empty text sends nothing.
+- `textArea({ block, chat, script, handle, minHeight })`: `show('Chat')` and `show('Script')`
+  show the area (`display: flex`), switch the chat and the console with the class `hidden`, and
+  focus the chat's input or the console's textarea; anything else hides the area
+  (`display: none`). `handle` resizes the area with the mouse and with a finger (touch
+  listeners with `{passive: false}`): its `flex` becomes `0 0 <height>px`, at least `minHeight`.
+- No script loading: the console stays `Consolita.init(el, root)` in each app, with its vendored
+  codeflask and consolita. A library must not load code from a CDN into the apps' pages.
+
+Storybook's `Common/PlainChat` tests each helper.
 
 ## Embeddable viewer
 

@@ -14,6 +14,37 @@ Storybook only (stories aren't published to npm; no version bump).
   the search, the count, no match, the keyboard and the copy. The map is parsed once in
   `src/icons/map.js`, shared with `Icons/All`.
 
+## 3.8.0
+
+The viewers' chat and script area, shared without Vue: a new entry `nwl-components/chat`
+(`src/components/common/chat.js`, `vite.chat.config.js`; ES and UMD in `dist/chat/`, UMD global
+`nwlComponentsChat`, ES2015 for BrainBox's webpack 4). Also exported from the root.
+
+- **`chatLog(el)`** returns `{ append({ name, text, own, href }) }`: a line `name: text` with
+  the name in bold, inside a link when `href` is given; own lines read `name (me): text`, as
+  microdraw's. Either part may be left out (a notice). Text only, never HTML. Scrolls to the
+  bottom after each line.
+- **`chatInput(input, onSend)`**: Enter sends the trimmed text and clears the input; empty text
+  sends nothing.
+- **`textArea({ block, chat, script, handle, minHeight = 100 })`** returns `{ show(mode) }`:
+  `'Chat'`, `'Script'` or anything else to hide, focusing the chat's input or the console's
+  textarea, as both apps do; `handle` resizes `block` with the mouse and with touch
+  (`{passive: false}`), at least `minHeight`.
+- The helpers take elements, not selectors (microdraw's shadow root). They load no script: the
+  console stays `Consolita.init(el, root)` in each app, with its vendored files.
+- README: "Chat and script area"; under "To clean up", `Chat` and `ScriptConsole` are replaced
+  by `nwl-components/chat`. Both stay until 4.0.0 is decided.
+- Story `Common/PlainChat`: ChatLog (HTML shown as text, own lines, links, notices, scroll),
+  ChatInput (Enter, trim, empty), TextArea (Chat, Script, hide; mouse and touch resize stopping
+  at 100 px).
+
+**What the apps must do:** `^3.8.0`. microdraw loads `/lib/nwl-components/chat/nwl-components-chat.umd.js`
+as it loads the panel, and BrainBox imports `nwl-components/chat`; then each replaces its own
+chat line, `toggleTextInput` body and `initTextInputResize` with `chatLog`, `chatInput` and
+`textArea`, keeping its WebSocket code and `Consolita.init`. BrainBox's own lines then read
+`name (me): text` instead of `me: text`, and a line with both a name and a text gets the colon
+from `chatLog` (pass the name without one).
+
 ## 3.7.2
 
 The fetch helpers answer an error the same way, and the user search encodes what is typed.

@@ -1,0 +1,6 @@
+{
+  "name": "nwl-components-chat",
+  "private": true,
+  "main": "../dist/chat/nwl-components-chat.umd.js",
+  "module": "../dist/chat/nwl-components-chat.es.js"
+}

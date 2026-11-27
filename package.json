@@ -1,6 +1,6 @@
 {
   "name": "nwl-components",
-  "version": "3.7.2",
+  "version": "3.8.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/neuroanatomy/nwl-components.git"
@@ -13,6 +13,7 @@
     "sort",
     "resize",
     "panel",
+    "chat",
     "embed",
     "tokens.css",
     "base.css",
@@ -80,6 +81,11 @@
       "require": "./dist/panel/nwl-components-panel.umd.js"
     },
     "./dist/panel/*": "./dist/panel/*",
+    "./chat": {
+      "import": "./dist/chat/nwl-components-chat.es.js",
+      "require": "./dist/chat/nwl-components-chat.umd.js"
+    },
+    "./dist/chat/*": "./dist/chat/*",
     "./embed": {
       "import": "./dist/embed/nwl-components-embed.es.js",
       "require": "./dist/embed/nwl-components-embed.umd.js"
@@ -87,8 +93,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build -c vite.sort.config.js && vite build -c vite.resize.config.js && vite build -c vite.panel.config.js && vite build -c vite.embed.config.js",
-    "lint": "eslint --ext .js,.vue src scripts vite.config.js vite.sort.config.js vite.resize.config.js vite.panel.config.js vite.embed.config.js && node scripts/check-tokens.js",
+    "build": "vite build && vite build -c vite.sort.config.js && vite build -c vite.resize.config.js && vite build -c vite.panel.config.js && vite build -c vite.chat.config.js && vite build -c vite.embed.config.js",
+    "lint": "eslint --ext .js,.vue src scripts vite.config.js vite.sort.config.js vite.resize.config.js vite.panel.config.js vite.chat.config.js vite.embed.config.js && node scripts/check-tokens.js",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
