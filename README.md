@@ -286,6 +286,47 @@ area.show('Chat'); // 'Script', or anything else to hide
 
 Storybook's `Common/PlainChat` tests each helper.
 
+### Toolbar frame
+
+The frame of the viewers' full toolbar (3.9.0), as an HTML string: `toolsFrame` from
+`nwl-components/chat`. It works where each viewer builds its toolbar: BrainBox inserts it in
+the page (`insertAdjacentHTML`, webpack 4), and microdraw renders it on the server, with
+`require('nwl-components/chat')` in Node, into a mustache page with triple braces. It holds
+only the library's markup and the app's own templates, never user data.
+
+```js
+const { toolsFrame } = require('nwl-components/chat');
+const html = toolsFrame({
+  iconUrl: (name) => '/lib/nwl-components/icons/' + name + '.svg',
+  slider: sliderHtml,   // the app's #sliderBlock content: its - and + buttons and its slider
+  buttons: buttonsHtml, // the app's #buttonsBlock content: its tools
+  extra: penSizeHtml,   // optional, after the buttons (BrainBox's #penSizeBlock)
+  sliceNumber: true     // optional: #slice-number in the drag handle (microdraw)
+});
+```
+
+- The outline, with the ids both apps use: `#tools-side` holds `#tools-minimized` (the menu
+  icon, `#bars-icon`) and `#tools-maximized`, which holds `#headerBlock` (`#display-minimize`,
+  `#toolsDragHandle`, `#display-left`, `#display-right`), `#sliderBlock`, `#buttonsBlock`,
+  `extra`, `#notificationsBlock` and `#textInputBlock` (`#logChat` with `.text` and `#msg`,
+  `#logScript`, `#textInputResize`), for `chatLog`, `chatInput` and `textArea`.
+- `iconUrl(name)` gives the four icons' URLs: `bars`, `times-circle`, `caret-square-o-left`,
+  `caret-square-o-right`. The slots go in as they are, as HTML.
+- The header buttons have the classes `nwl-tool-button mui push noBorder`; each app's widget
+  code makes them work (microdraw's `MUI.push`, BrainBox's `AtlasMakerUI.push`). The slider,
+  its classes, the buttons and the dragging stay in each app.
+- widgets.css styles the frame's own parts: `#bars-icon` centred in its button, the drag
+  handle's `grab` cursor (`grabbing` with the class `dragging`), `#logChat` as a column, and
+  the script console in `#logScript` (white text on black, wrapping, the panel's font size).
+  codeflask adds its own `<style>`s outside any layer when it starts, so the properties it also
+  sets are `!important`: `.codeflask`'s `position: relative` and background, and
+  `.codeflask__flatten`'s `white-space: pre-wrap`, `font-size: inherit` and `caret-color`.
+- The text area grows to fill the toolbar's height when there is room, and is 270px tall when
+  the toolbar's height is set by its content (`flex: 1 1 270px`).
+
+Storybook's `Common/PlainChat` tests the frame (ToolsFrame, ToolsFrameWithSliceNumber,
+ScriptConsole).
+
 ## Embeddable viewer
 
 `nwl-components/embed` (no Vue, since 3.6.0) holds what BrainBox's `/mri/embed` and microdraw's

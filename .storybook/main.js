@@ -10,6 +10,9 @@ const config = {
     name: '@storybook/vue3-vite',
     options: {}
   },
+  // served files: the script console's vendored codeflask and consolita (static/vendor/), for
+  // the Common/PlainChat ScriptConsole story; no CDN
+  staticDirs: ['./static'],
   docs: {
     autodocs: 'tag'
   }

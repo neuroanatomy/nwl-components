@@ -269,3 +269,52 @@
   outline: 2px solid var(--nwl-focus);
   outline-offset: -2px;
 }
+
+/* The viewers' toolbar frame (3.9.0; toolsFrame() in nwl-components/chat): its own parts, by the
+   ids both apps use. */
+/* the menu icon of the minimised toolbar, centred in its round button */
+:where(#bars-icon) {
+  width: 28px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+/* the toolbar is dragged by its header: the class dragging while it moves */
+:where(#toolsDragHandle) {
+  cursor: grab;
+}
+:where(#toolsDragHandle.dragging) {
+  cursor: grabbing;
+}
+/* the chat, when shown: a column, the log above the input */
+:where(#logChat:not(.hidden)) {
+  flex: 1;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+/* The script console (codeflask 1.4.1, started by each app's Consolita.init), as BrainBox shows
+   it: white text on black, wrapping, in the panel's font size. codeflask adds two <style>s of
+   its own (outside any layer) when it starts, which beat any rule in this layer. Of the
+   properties set here, codeflask sets these, so they are !important: .codeflask's position
+   (absolute, which would cover the whole area and its resize strip) and background (white, its
+   theme); .codeflask__flatten's white-space (pre), font-size (13px) and, on the textarea,
+   caret-color (near black). It sets no colour on the code itself (its theme's colour on .codeflask is
+   inherited), no overflow-wrap and no .token.message colour, so those need none. */
+:where(#logScript .codeflask) {
+  position: relative !important;
+  background: var(--nwl-bg-canvas) !important;
+}
+:where(#logScript .codeflask__flatten) {
+  white-space: pre-wrap !important;
+  overflow-wrap: break-word;
+  caret-color: var(--nwl-white) !important;
+  font-size: inherit !important;
+}
+:where(#logScript :is(.codeflask__pre, .codeflask__code)) {
+  color: var(--nwl-text);
+}
+:where(#logScript .token.message) {
+  color: var(--nwl-danger);
+}

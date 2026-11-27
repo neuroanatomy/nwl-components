@@ -1,0 +1,17 @@
+{
+  "comment": "Copies of the script console's files, as both viewers vendor them (microdraw app/public/lib/vendor.json, BrainBox public/vendor/vendor.json; same bytes), for the Common/PlainChat ScriptConsole story only. Served by Storybook (staticDirs), never published to npm, never loaded from a CDN.",
+  "assets": [
+    {
+      "name": "codeflask",
+      "version": "1.4.1",
+      "path": ".storybook/static/vendor/codeflask/codeflask.min.js",
+      "sha256": "61d3b7a7d583a165f92983f37718d02abc6de5085356aa217dc4ddad142207cc"
+    },
+    {
+      "name": "consolita.js",
+      "version": "0.2.1",
+      "path": ".storybook/static/vendor/consolita/consolita.js",
+      "sha256": "268a076274c70a2ba009aa73e6f53650cdeba699e4585d826b19b6ba51329240"
+    }
+  ]
+}

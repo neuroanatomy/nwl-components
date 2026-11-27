@@ -162,3 +162,7 @@ export const textArea = ({ block, chat, script, handle, minHeight = 100 }) => {
     }
   };
 };
+
+// The full toolbar's frame (3.9.0), holding the area these helpers drive: in this entry too, so
+// microdraw's server can `require('nwl-components/chat')` for it.
+export { toolsFrame } from './toolsFrame.js';

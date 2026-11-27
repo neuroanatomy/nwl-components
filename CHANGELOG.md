@@ -14,6 +14,81 @@ Storybook only (stories aren't published to npm; no version bump).
   the search, the count, no match, the keyboard and the copy. The map is parsed once in
   `src/icons/map.js`, shared with `Icons/All`.
 
+## 3.9.0
+
+The frame of the viewers' full toolbar, shared as an HTML string: **`toolsFrame({ iconUrl,
+slider, buttons, extra, sliceNumber })`** in `nwl-components/chat` (`src/components/common/toolsFrame.js`),
+also exported from the root. A function returning a string, rather than a template file or a
+DOM builder, because it must work in both places with no extra loader: BrainBox inserts the
+string at run time (webpack 4, ES2015), microdraw's server calls it with `require` and passes
+the result to mustache with triple braces. It holds only the library's markup and the app's own
+templates, never user data. Each app keeps its slider, buttons, pen size and panels.
+
+How each difference between the two `toolsFull` was settled:
+
+- Menu icon: microdraw's `id="bars-icon"`, its CSS moved to widgets.css (centred in the button,
+  any size). BrainBox's inline style (10px/10px) goes.
+- Header buttons: `nwl-tool-button mui push noBorder`. microdraw needs `mui` (its e2e test
+  counts the `.mui` buttons); BrainBox's widget code and CSS never read it.
+- Drag handle: empty, or holding `#slice-number` with `sliceNumber: true` (microdraw). Its
+  `grab` cursor (and `grabbing` with the class `dragging`, microdraw's) is in widgets.css, for
+  both; BrainBox's inline `cursor:grab` goes.
+- Previous and next: inside the `slider` slot, so each app keeps its ids (`#prev`, `#previous`)
+  and microdraw's `aria-label`s, which BrainBox should add to its own.
+- Slider classes (`slider` or `mui-slider`, `data-onstop`): in the `slider` slot, each app's own
+  until its widget code is shared.
+- Script console CSS: in widgets.css, scoped to `#logScript`, with tokens, as BrainBox shows it
+  today: `.codeflask` on `--nwl-bg-canvas`, the code in `--nwl-text`, `.token.message` in
+  `--nwl-danger`, `caret-color: var(--nwl-white)`, `white-space: pre-wrap`, `font-size: inherit`
+  (as the old ScriptConsole.vue). codeflask 1.4.1 adds two `<style>`s (no layer) when it starts,
+  which beat a layered rule; of the properties set here it sets `.codeflask`'s `position`
+  (absolute) and `background` (#fff, its theme), and `.codeflask__flatten`'s `white-space` (pre),
+  `font-size` (13px) and the textarea's `caret-color` (#111): exactly those are `!important`.
+  It sets no colour on the code (its theme colours `.codeflask`, inherited), no `overflow-wrap`
+  and no `.token.message`, so those are not. The line height stays codeflask's 20px.
+- `#logChat:not(.hidden)` as a column: in widgets.css.
+- Text area size: one default, `flex: 1 1 270px`, inner `flex: 1 1 80px`. It fills the toolbar
+  when its height is set (docked), and is 270px when the toolbar sizes to its content (dragged
+  free). BrainBox docked in full screen: 270px before, the rest of the column after; elsewhere
+  the same. microdraw docked: the rest of the column, as before; dragged free: about 312px before
+  (its inner `flex: 1 300px`), 270px after. The resize strip works as before.
+- Chat text: `overflow-wrap: anywhere` (microdraw's), so long words wrap in BrainBox too.
+- Ids: all kept.
+- Story tests in `Common/PlainChat`: ToolsFrame (the outline and ids in order, the slots in
+  their blocks, `extra` after the buttons, no slice number, icon URLs from `iconUrl` kept as
+  given, the menu icon and drag cursor, `chatInput` and `textArea` on the frame),
+  ToolsFrameWithSliceNumber, ScriptConsole (the vendored codeflask 1.4.1 and consolita 0.2.1,
+  copied to `.storybook/static/vendor/` with their checksums and served by Storybook, never a
+  CDN, started in the document as in BrainBox and in a shadow root as in microdraw; the computed
+  font size, white-space, caret, background, position and colours).
+
+**What the apps must do:** `^3.9.0`, then build `toolsFull` with `toolsFrame`, keeping only
+their slider, buttons, pen size (BrainBox, as `extra`) and panels.
+- microdraw: call it on the server with `iconUrl: (name) => '/lib/nwl-components/icons/' + name + '.svg'`
+  and `sliceNumber: true`, render it with `{{{ }}}`; remove from microdraw.css the rules now in
+  widgets.css (`#bars-icon`, `#toolsDragHandle`, `#logChat:not(.hidden)`, the Consolita block).
+- BrainBox: give `iconUrl` URLs webpack resolves (html-loader did it for the `~nwl-components/dist/icons/`
+  paths), pass the pen size as `extra`, and remove the inline `<style>`; add the `aria-label`s
+  to its `#prev` and `#next`.
+
+What users then see change:
+
+- microdraw's script console: codeflask's `<style>`s, added to the shadow root after
+  microdraw.css, won until now, so the console showed codeflask's look, not microdraw.css's.
+  It now has a black background (was white), light text (was codeflask's blue-grey), wraps its
+  lines (did not), shows its caret (was #111, near black), takes the panel's font size (was
+  13px), and stays inside `#logScript` (was `position: absolute` over the whole text area).
+- BrainBox's script console: no change.
+- BrainBox's menu icon (minimised toolbar): centred in its 48px button by `top: 50%; left: 50%`
+  and a translate, instead of placed at 10px/10px (a pixel or so off centre).
+- microdraw's menu icon: no change.
+- The text area: BrainBox docked in full screen, the rest of the column (was a fixed 270px);
+  BrainBox outside full screen, or dragged free, 270px as before. microdraw docked, the rest of
+  the column as before; dragged free, 270px (was about 312px). Dragging its strip resizes it as
+  before.
+- Both: the previous and next buttons keep each app's markup; BrainBox gains `aria-label`s once
+  it adds them. Long words in the chat wrap in BrainBox too (`overflow-wrap: anywhere`).
+
 ## 3.8.0
 
 The viewers' chat and script area, shared without Vue: a new entry `nwl-components/chat`
