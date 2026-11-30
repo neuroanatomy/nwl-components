@@ -1,6 +1,9 @@
 on:
   push:
     branches: main
+  # to deploy the Storybook again without a commit (Actions → Run workflow); publish only
+  # publishes a version not on npm yet, so a manual run publishes nothing new
+  workflow_dispatch:
 
 jobs:
   test:
@@ -70,11 +73,16 @@ jobs:
       - run: npm run build
       - run: npm run build-storybook
       - uses: actions/configure-pages@v6
+      # one artifact per attempt: a re-run then deploys its own upload. With the default name,
+      # a re-run found the first attempt's artifact too and failed ("Multiple artifacts")
       - uses: actions/upload-pages-artifact@v5
         with:
           path: storybook-static
+          name: github-pages-${{ github.run_attempt }}
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   publish:
     needs: test
