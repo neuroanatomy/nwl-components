@@ -1,4 +1,5 @@
 import { action } from '@storybook/addon-actions';
+import { expect, waitFor } from '@storybook/test';
 import { ref, inject } from 'vue';
 
 import Button from '@/components/common/Button.vue';
@@ -314,7 +315,7 @@ const Template = (args) => ({
                 notification="notification"
                 @send-message="sendChatMessage"
               />
-              <ScriptConsole v-show="displayScript" />
+              <ScriptConsole v-show="displayScript" :scripts="scripts" />
             </Row>
           </template>
           <template #content>
@@ -337,9 +338,13 @@ Default.args = {
     const keys = new Map();
     keys.set('Name', 'name');
     keys.set('File', 'source');
+
+    return keys;
   },
   files: brainboxProject.files.list,
   project: brainboxProject,
+  // the copies both viewers vendor, served by Storybook (.storybook/static/vendor/)
+  scripts: ['vendor/codeflask/codeflask.min.js', 'vendor/consolita/consolita.js'],
   sliceChange: action('slice changed'),
   totalSlices: 100,
   currentSlice: ref(50),
@@ -362,4 +367,16 @@ Default.args = {
       displayChat.value = false;
     }
   }
+};
+
+// EditorLayout: the left pane's button turns the split from side by side to one above the other
+Default.play = async ({ canvasElement }) => {
+  const split = canvasElement.querySelector('.editor .splitpanes');
+  const toggle = canvasElement.querySelector('.left-header button');
+  await expect([split.classList.contains('vertical'), split.classList.contains('splitpanes--vertical')]).toEqual([true, true]);
+  toggle.click();
+  await waitFor(() => expect(split.classList.contains('splitpanes--horizontal')).toBe(true));
+  await expect(split.classList.contains('horizontal')).toBe(true);
+  toggle.click();
+  await waitFor(() => expect(split.classList.contains('splitpanes--vertical')).toBe(true));
 };

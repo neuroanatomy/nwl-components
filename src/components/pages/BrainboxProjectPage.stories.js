@@ -1,4 +1,5 @@
 import { action } from '@storybook/addon-actions';
+import { expect, waitFor } from '@storybook/test';
 import { get, forEach } from 'lodash-es';
 import { ref } from 'vue';
 
@@ -155,4 +156,18 @@ Default.args = {
   files: brainboxProject.files.list,
   project: { ...brainboxProject, title: brainboxProject.name},
   sliceChange: action('slice changed')
+};
+
+// ProjectPage: the project's title in the header, the app's left and right slots, and the
+// layout button, which turns the split and says so (layoutChange)
+Default.play = async ({ canvasElement }) => {
+  await expect(canvasElement.querySelector('header .title').textContent.trim()).toBe(brainboxProject.name);
+  await expect(canvasElement.querySelector('.left #project-tools')).not.toBeNull();
+  await expect(canvasElement.querySelector('.right').textContent).toContain('(Viewer)');
+  const split = canvasElement.querySelector('.editor .splitpanes');
+  const toggle = canvasElement.querySelector('.left-header button');
+  toggle.click();
+  await waitFor(() => expect(split.classList.contains('horizontal')).toBe(true));
+  toggle.click();
+  await waitFor(() => expect(split.classList.contains('vertical')).toBe(true));
 };

@@ -3,15 +3,15 @@
     ref="root"
     v-once
     :contenteditable="editable"
-    v-html="formattedValue"
-    :value="formattedValue"
     class="noEmpty"
     @input="emit('valueChange', [$event.currentTarget.textContent, index, selector]);"
   />
 </template>
 <script setup>
-import DOMPurify from 'dompurify';
-import { ref, computed, watch } from 'vue';
+// The cell's content is written as text (3.10.0), never as HTML: a value is a user's annotation.
+// A value starting with http is a link, its text the address's last part. Vue doesn't render
+// the cell's content (v-once, no children): it is set here, and not while the cell is edited.
+import { onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
   value: {
@@ -33,30 +33,33 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['valueChange']);
-const editable = !(typeof props.value === 'string' && props.value.startsWith('http'));
-
-const formattedValue = computed(() => {
-  const annotation = DOMPurify.sanitize(props.value);
-  if (annotation.startsWith('http')) {
-    const link = props.linkPrefix ? `${props.linkPrefix}${annotation}` : annotation;
-
-    return `<a href="${link}">${annotation.substring(annotation.lastIndexOf('/'))}</a>`;
-  }
-
-  return annotation;
-
-});
+const isLink = (value) => typeof value === 'string' && value.startsWith('http');
+const editable = !isLink(props.value);
 
 const root = ref(null);
 
-watch(formattedValue, () => {
+const show = () => {
+  const td = root.value;
+  const value = props.value ?? '';
+  if (!isLink(value)) {
+    td.textContent = value;
+
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = props.linkPrefix ? `${props.linkPrefix}${value}` : value;
+  a.textContent = value.substring(value.lastIndexOf('/'));
+  td.replaceChildren(a);
+};
+
+onMounted(show);
+
+watch(() => [props.value, props.linkPrefix], () => {
   if (document.activeElement === root.value) {
     return;
   }
-  root.value.innerHTML = formattedValue.value;
+  show();
 });
-
-
 </script>
 <style scoped>
 .noEmpty:empty:before {

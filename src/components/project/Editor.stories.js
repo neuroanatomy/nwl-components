@@ -1,3 +1,4 @@
+import { expect, waitFor } from '@storybook/test';
 import { reactive, ref } from 'vue';
 
 import Button from '@/components/common/Button.vue';
@@ -80,4 +81,22 @@ export const Docked = Template.bind({});
 Docked.args = {
   title: 'Slice 180',
   overlayTools: false
+};
+
+// the palette's close button hides the tools behind a menu button, which shows them again
+Default.play = async ({ canvasElement }) => {
+  const $ = (s) => canvasElement.querySelector(s);
+  const visible = () => [$('.show-tools').style.display !== 'none', $('.resizable').style.display !== 'none'];
+  await expect([$('.tools .title').textContent, ...visible()]).toEqual(['Slice 180', false, true]);
+  $('.header .toggle').click();
+  await waitFor(() => expect(visible()).toEqual([true, false]));
+  $('.show-tools').click();
+  await waitFor(() => expect(visible()).toEqual([false, true]));
+};
+
+// docked: in the page's flow, with no palette header
+Docked.play = async ({ canvasElement }) => {
+  const tools = canvasElement.querySelector('.tools');
+  await expect([tools.classList.contains('tools--docked'), getComputedStyle(tools).position]).toEqual([true, 'static']);
+  await expect(getComputedStyle(tools.querySelector('.header')).display).toBe('none');
 };

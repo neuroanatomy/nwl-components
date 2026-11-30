@@ -22,7 +22,7 @@ Exports by group:
 | Settings page files loader | `useBatchedFiles` (3.5.0, see "Settings page files loader") |
 | Admin page | `DamagedProjects` and `useDamagedProjects` (the "Damaged projects" section: props `show-time`, `undo-url`; 3.7.0, see the CHANGELOG) |
 | Page helpers | `fetchJSON`, `postJSON`, `defaultFetchLabelSets` (the label sets of `/api/getLabelsets`, `PureAnnotations`' default), `formatDate`, `pad`, `localDate`, `shownName` (3.5.0, see "Settings page files loader") |
-| Building blocks | `Editor` (floating/dockable tool window with content and tools slots), `Row`, `Col`, `ButtonsGroup`, `RangeSlider`, `AdjustSettings`, `Chat` and `ScriptConsole` (replaced by `nwl-components/chat`), `TextAnnotations`, `VolumeAnnotations`, `AnnotationCell`, `OntologySelector` (label-set selector) |
+| Building blocks | `Editor` (floating/dockable tool window with content and tools slots), `Row`, `Col`, `ButtonsGroup`, `RangeSlider`, `AdjustSettings`, `Chat` (the Vue way into `nwl-components/chat`), `ScriptConsole`, `TextAnnotations`, `VolumeAnnotations`, `AnnotationCell`, `OntologySelector` (label-set selector); see "Components for a new app or a Vue rewrite" |
 
 ### To clean up
 
@@ -32,11 +32,32 @@ App-specific content that should become neutral later (no component is deprecate
   `src/components/project/BrainboxProject.stories.js`;
 - the story data `TextAnnotations.brainbox.fixtures.json` and
   `TextAnnotations.microdraw.fixtures.json`;
-- the BrainBox settings (site name, logo, URLs, label sets) in `.storybook/preview.js`;
-- `Chat` and `ScriptConsole` are replaced by `nwl-components/chat` (3.8.0, see "Chat and
-  script area"), which the viewers use: `Chat` renders messages as raw HTML (`v-html`), and
-  `ScriptConsole` loads codeflask and consolita from CDN URLs and targets the global id
-  `#logScript`. Whether they leave is decided for 4.0.0.
+- the BrainBox settings (site name, logo, URLs, label sets) in `.storybook/preview.js`.
+
+### Components for a new app or a Vue rewrite
+
+Thirteen Vue components are kept for a Vue rewrite of BrainBox or microdraw, or for a new app.
+BrainBox and microdraw don't use them yet (their viewers are not Vue: they use
+`nwl-components/chat` and their own toolbars). Since 3.10.0 none writes data as HTML, none
+loads code from elsewhere, and each has a story with a test (`Project/*`, `Pages/Brainbox
+Editor`). What each needs from the app:
+
+| Component | The app gives |
+|---|---|
+| `Chat` | `received-messages`: an array of strings or of `{ name, text, own, href }` (`chatLog`'s lines, written as text); `notification`; listens to `send-message` (the trimmed text, on Enter). Built on `chatLog` and `chatInput` (see "Chat and script area"). |
+| `ScriptConsole` | `scripts`: the addresses of its own codeflask (1.4.1) and consolita (0.2.1), loaded in that order, once per page; or `consolita`, an already loaded Consolita. Optional `style-parent` (a shadow root). Events `ready` (the console's element) and `error`. No default address, no CDN, no global id. consolita keeps one console per page: Enter runs in the last one started. |
+| `Editor` | slots `content` (the viewer) and `tools` (the palette); `title`, `overlay-tools` (floating, or docked in the flow), `tools-target` (an element to dock it in), `tools-min-height`, `reduced`. |
+| `Row`, `Col`, `ButtonsGroup` | slots only; `Row`'s `centered`, `ButtonsGroup`'s `full-width`. |
+| `TextAnnotations` | `files`, `extract-keys(files)` (a `Map` of column name to the value's lodash path), `link-prefix`, `v-model:selected-index`; listens to `value-change` (text, row, path) and `select-file`. |
+| `AnnotationCell` | `value`, `index`, `selector`, `link-prefix` (used by `TextAnnotations`). The value is text; one starting with `http` is a link to it, editable otherwise. |
+| `VolumeAnnotations` | `annotations`, `extract-keys`; listens to `select-annotation`. |
+| `OntologySelector` | `ontology` (`{ name, labels: [{ name, color: [r, g, b] }] }`), `open`, `v-model:opacity`; listens to `label-click` (index) and `on-close`. A floating panel (`nwl-components/panel`). |
+| `AdjustSettings` | `v-model:alpha`, `v-model:brightness`, `v-model:contrast` (0 to 100). |
+| `RangeSlider` | `max`, `v-model`, `display-buttons`. |
+| `ProjectPage` | `project` (its `title`; set in the `useProject` store), `fullscreen`; slots `left` and `right` (a split, by `splitpanes`); listens to `resize` and `layout-change`. Inside the app's `config` (provide), as the other pages. |
+
+`EditorLayout.vue` (not exported) is a lighter `ProjectPage`, for the `Project/Brainbox Editor`
+story.
 
 ## Settings page files loader
 
@@ -284,7 +305,9 @@ area.show('Chat'); // 'Script', or anything else to hide
 - No script loading: the console stays `Consolita.init(el, root)` in each app, with its vendored
   codeflask and consolita. A library must not load code from a CDN into the apps' pages.
 
-Storybook's `Common/PlainChat` tests each helper.
+Storybook's `Common/PlainChat` tests each helper. A Vue app can use the `Chat` component, built
+on `chatLog` and `chatInput`, and `ScriptConsole`, given its own copies' addresses (see
+"Components for a new app or a Vue rewrite").
 
 ### Toolbar frame
 

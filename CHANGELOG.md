@@ -1,8 +1,32 @@
 # Changelog
 
-## Unreleased
+## 3.10.0
 
-Storybook only (stories aren't published to npm; no version bump).
+The 13 Vue components no app uses yet are kept, for a Vue rewrite of BrainBox or microdraw or
+for a new app, and made safe to reuse. No app change; nothing removed or renamed.
+
+- `Chat` writes messages as text: its log is `chatLog`'s and its input `chatInput`'s
+  (`nwl-components/chat`), no more `v-html`. A message is a string or `{ name, text, own, href }`.
+  `send-message` now gets the trimmed text, and nothing for empty text.
+- `AnnotationCell` (in `TextAnnotations`) writes its value as text (`textContent`), no more
+  `v-html`/`innerHTML`; a link is an `<a>` built as an element, so an address can't add
+  attributes. A value holding HTML now shows as text.
+- `ScriptConsole` loads no code from elsewhere: no more unpkg (unpinned codeflask) or jsDelivr
+  (consolita 0.1.1). The app gives `scripts` (its own copies' addresses, loaded in order, once per
+  page) or `consolita` (already loaded); optional `style-parent`; events `ready` and `error`. It
+  starts in its own element (a template ref, class `nwl-script-console`), not `#logScript`.
+- `dompurify` removed from the dependencies (nothing uses it now).
+- Story tests (`play`) for each of the 13: `Project/Chat` (HTML as text, no element added, Enter),
+  `Project/ScriptConsole` (two consoles from the vendored codeflask 1.4.1 and consolita 0.2.1,
+  another `#logScript` left alone, no request to another host), `Project/AnnotationCell`,
+  `Project/TextAnnotations` (the fixtures' rows), `Project/VolumeAnnotations`,
+  `Project/OntologySelector` LabelRows, `Project/Adjust Settings`, `Project/RangeSlider`,
+  `Project/Editor`, `Project/Blocks` (`Row`, `Col`, `ButtonsGroup`), `Project/Brainbox Editor`
+  (`EditorLayout`) and `Pages/Brainbox Editor` (`ProjectPage`).
+- README: "Components for a new app or a Vue rewrite" (what each needs from the app), in place
+  of the "To clean up" item on `Chat` and `ScriptConsole`.
+
+Also in this version, Storybook only (stories aren't published to npm):
 
 - CI publishes the Storybook on GitHub Pages after the tests pass on `main`:
   <https://neuroanatomy.github.io/nwl-components/> (job `storybook-pages`).

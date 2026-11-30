@@ -1,4 +1,5 @@
 import { action } from '@storybook/addon-actions';
+import { expect, waitFor } from '@storybook/test';
 import { get, forEach } from 'lodash-es';
 
 import brainboxProject from '@/components/project/TextAnnotations.brainbox.fixtures.json';
@@ -68,4 +69,31 @@ Microdraw.args = {
   },
 
   files: microdrawFiles
+};
+
+// one row per file, a cell per key, written as text; an http value is a link to it
+const rowsOf = (canvasElement) => [...canvasElement.querySelectorAll('#annotations tbody tr')];
+
+Brainbox.play = async ({ canvasElement }) => {
+  const { files } = Brainbox.args;
+  const rows = rowsOf(canvasElement);
+  await expect(rows.length).toBe(files.length);
+  await expect(rows.map((tr) => tr.cells[0].textContent)).toEqual(files.map((f) => f.name));
+  const keys = [...canvasElement.querySelectorAll('#annotations thead th')].map((th) => th.textContent.trim());
+  await expect(keys).toEqual([...Brainbox.args.extractKeys(files).keys()]);
+  await expect(keys.slice(0, 4)).toEqual(['Name', 'File', 'Comments', 'Status']);
+  await expect(rows[0].cells[2].textContent).toBe(files[0].mri.annotations[brainboxProject.shortname].Comments.data);
+};
+
+Microdraw.play = async ({ canvasElement }) => {
+  const files = microdrawFiles;
+  const rows = rowsOf(canvasElement);
+  await expect(rows.length).toBe(files.length);
+  await expect(rows.map((tr) => tr.cells[0].textContent)).toEqual(files.map((f) => f.name));
+  const link = rows[0].cells[1].querySelector('a');
+  await expect([link.getAttribute('href'), link.textContent]).toEqual([files[0].source, '/manatee_cell.json']);
+  await expect(rows[0].cells[1].getAttribute('contenteditable')).toBe('false');
+  // a click selects the row
+  rows[2].click();
+  await waitFor(() => expect(rows[2].getAttribute('aria-selected')).toBe('true'));
 };
