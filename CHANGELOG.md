@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.11.0
+
+- New icon `upload-add`: BrainBox's "Upload and add" button, which merges a volume's non-zero
+  voxels into the annotation. No other change to what apps use.
+
 ## 3.10.0
 
 The 13 Vue components no app uses yet are kept, for a Vue rewrite of BrainBox or microdraw or

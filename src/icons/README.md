@@ -92,6 +92,7 @@ nwl's own, different drawings (the settings page's Files list changes).
 | `toPolygon` | to polygon | microdraw `app/public/img/toPolygon.svg` | - |
 | `zoomIn` | zoom in | microdraw `app/public/img/zoomIn.svg` | - |
 | `zoomOut` | zoom out | microdraw `app/public/img/zoomOut.svg` | - |
+| `upload-add` | upload and add (merge into the annotation) | BrainBox `view/atlasmaker/src/icons/upload-add.svg` | - |
 
 How each source was picked: nwl's copy where there was one; otherwise the copy with the most
 live references (`fullscreen`: BrainBox 3, microdraw 1). `download`/`upload` are BrainBox's
