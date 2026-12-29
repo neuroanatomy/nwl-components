@@ -10,7 +10,6 @@
             <img
               alt="user avatar"
               :src="user.avatarURL"
-              style="width: 100%"
             >
           </div>
 
@@ -47,3 +46,18 @@ defineProps({
   }
 });
 </script>
+
+<style scoped>
+/* TwoCols stacks the side column on narrow windows: without a limit the
+   avatar grows to the window's width */
+#userImage {
+  align-self: center;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 200px;
+}
+
+#userImage img {
+  width: 100%;
+}
+</style>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.11.1
+
+- `UserPage`: the avatar is at most 200px wide, as on the apps' earlier user pages. In narrow
+  windows, where the side column is above the content, it grew to the window's width.
+
 ## 3.11.0
 
 - New icon `upload-add`: BrainBox's "Upload and add" button, which merges a volume's non-zero
